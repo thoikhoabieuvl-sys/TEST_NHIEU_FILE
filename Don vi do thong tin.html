@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đơn vị đo Thông tin - Học liệu số 1024</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Fira+Code:wght@500&display=swap');
+        body { font-family: 'Inter', sans-serif; overflow-x: hidden; }
+        .binary-font { font-family: 'Fira Code', monospace; }
+        
+        .unit-card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .unit-card:hover { transform: translateY(-5px); border-color: #f59e0b; }
+        
+        .progress-fill { transition: width 0.8s cubic-bezier(0.65, 0, 0.35, 1); }
+        
+        @keyframes fadeInRight {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .step-item { animation: fadeInRight 0.5s ease-out forwards; opacity: 0; }
+
+        .math-card {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .file-type-active {
+            border-color: #6366f1 !important;
+            background-color: #eef2ff !important;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-800 pb-20">
+
+    <!-- Header -->
+    <nav class="bg-white shadow-sm border-b border-slate-200 py-4 px-6 sticky top-0 z-50">
+        <div class="max-w-[1200px] mx-auto flex justify-between items-center">
+            <div class="flex items-center">
+                <div class="bg-amber-500 p-2.5 rounded-xl mr-4 shadow-lg text-white font-bold">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2 2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                    </svg>
+                </div>
+                <h1 class="text-xl font-bold text-slate-800 uppercase tracking-tight">Bài 3: Đơn vị đo dung lượng Thông tin</h1>
+            </div>
+            <div class="bg-amber-50 px-4 py-1.5 rounded-full text-xs font-bold text-amber-600 border border-amber-200 uppercase">
+                Học liệu số 1024
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-[1200px] mx-auto p-6 space-y-12">
+        
+        <!-- SECTION 1: CÁC ĐƠN VỊ CƠ BẢN -->
+        <section class="space-y-6">
+            <div class="text-center space-y-2">
+                <h2 class="text-2xl font-black text-slate-800 uppercase tracking-tight">1. Các đơn vị đo lường</h2>
+                <p class="text-slate-500 text-sm italic">Quy tắc: Mỗi đơn vị lớn gấp 1024 lần đơn vị đứng trước nó</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4">
+                <div class="unit-card bg-white p-6 rounded-[2rem] border-2 border-slate-100 text-center space-y-3 shadow-sm">
+                    <div class="text-3xl">📦</div>
+                    <h3 class="font-black text-slate-800">Byte (B)</h3>
+                    <div class="bg-slate-50 py-2 rounded-xl text-sm font-bold text-slate-600">8 Bit</div>
+                </div>
+                <div class="unit-card bg-white p-6 rounded-[2rem] border-2 border-slate-100 text-center space-y-3 shadow-sm">
+                    <div class="text-3xl">📄</div>
+                    <h3 class="font-black text-slate-800">Kilobyte (KB)</h3>
+                    <div class="bg-slate-50 py-2 rounded-xl text-sm font-bold text-slate-600">1024 B</div>
+                </div>
+                <div class="unit-card bg-white p-6 rounded-[2rem] border-2 border-slate-100 text-center space-y-3 shadow-sm">
+                    <div class="text-3xl">🎵</div>
+                    <h3 class="font-black text-slate-800">Megabyte (MB)</h3>
+                    <div class="bg-slate-50 py-2 rounded-xl text-sm font-bold text-slate-600">1024 KB</div>
+                </div>
+                <div class="unit-card bg-white p-6 rounded-[2rem] border-2 border-slate-100 text-center space-y-3 shadow-sm">
+                    <div class="text-3xl">🎬</div>
+                    <h3 class="font-black text-slate-800">Gigabyte (GB)</h3>
+                    <div class="bg-slate-50 py-2 rounded-xl text-sm font-bold text-slate-600">1024 MB</div>
+                </div>
+                <div class="unit-card bg-white p-6 rounded-[2rem] border-2 border-slate-100 text-center space-y-3 shadow-sm">
+                    <div class="text-3xl">🗄️</div>
+                    <h3 class="font-black text-slate-800">Terabyte (TB)</h3>
+                    <div class="bg-slate-50 py-2 rounded-xl text-sm font-bold text-slate-600">1024 GB</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: MÁY TÍNH QUY ĐỔI CHI TIẾT (ĐÃ CHỐT) -->
+        <section class="bg-white rounded-[3rem] p-8 md:p-12 shadow-2xl border border-slate-100 relative overflow-hidden">
+            <div class="max-w-5xl mx-auto space-y-10">
+                <div class="text-center space-y-2">
+                    <h2 class="text-3xl font-black text-indigo-900 uppercase tracking-tight">Máy tính quy đổi thông minh</h2>
+                    <p class="text-slate-400 text-sm font-medium">Tìm hiểu lộ trình tính toán giữa các đơn vị thông tin</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+                    <div class="lg:col-span-5 space-y-8 bg-slate-50 p-8 rounded-[2.5rem] border border-slate-100 shadow-inner">
+                        <div class="space-y-4">
+                            <label class="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] block">1. Nhập giá trị</label>
+                            <input type="number" id="convInput" value="1" min="0" 
+                                class="w-full px-6 py-5 rounded-2xl bg-white border-2 border-slate-200 text-4xl font-black focus:border-indigo-500 transition-all outline-none text-indigo-600 shadow-sm">
+                        </div>
+                        <div class="grid grid-cols-1 gap-6">
+                            <div class="space-y-3">
+                                <label class="text-[10px] font-bold text-indigo-400 uppercase tracking-[0.2em] block">2. Từ đơn vị</label>
+                                <select id="unitFrom" class="w-full px-5 py-4 rounded-xl bg-white border-2 border-indigo-100 text-indigo-700 font-bold text-lg outline-none cursor-pointer hover:border-indigo-300 transition-all shadow-sm">
+                                    <option value="TB">TERABYTE (TB)</option>
+                                    <option value="GB" selected>GIGABYTE (GB)</option>
+                                    <option value="MB">MEGABYTE (MB)</option>
+                                    <option value="KB">KILOBYTE (KB)</option>
+                                    <option value="B">BYTE (B)</option>
+                                </select>
+                            </div>
+                            <div class="flex justify-center py-2">
+                                <div class="bg-indigo-600 text-white p-3 rounded-full shadow-lg">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="space-y-3">
+                                <label class="text-[10px] font-bold text-emerald-400 uppercase tracking-[0.2em] block">3. Sang đơn vị</label>
+                                <select id="unitTo" class="w-full px-5 py-4 rounded-xl bg-white border-2 border-emerald-100 text-emerald-700 font-bold text-lg outline-none cursor-pointer hover:border-emerald-300 transition-all shadow-sm">
+                                    <option value="TB">TERABYTE (TB)</option>
+                                    <option value="GB">GIGABYTE (GB)</option>
+                                    <option value="MB">MEGABYTE (MB)</option>
+                                    <option value="KB">KILOBYTE (KB)</option>
+                                    <option value="B" selected>BYTE (B)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-7 space-y-6">
+                        <div class="bg-slate-900 rounded-[3rem] p-10 text-center shadow-2xl relative overflow-hidden border-b-4 border-indigo-500">
+                            <span class="text-[10px] font-bold text-slate-500 uppercase tracking-[0.4em] mb-4 block">Tổng cộng giá trị</span>
+                            <div id="convResult" class="text-4xl md:text-5xl font-black text-white mb-2 break-all leading-tight">1 073 741 824</div>
+                            <div id="unitToLabel" class="text-emerald-400 font-bold text-sm uppercase tracking-widest italic drop-shadow-sm">BYTE (B)</div>
+                        </div>
+                        <div class="bg-indigo-50/50 rounded-[2.5rem] p-8 border-2 border-dashed border-indigo-100 space-y-6">
+                            <div class="flex items-center gap-3 border-b border-indigo-100 pb-4">
+                                <span class="bg-indigo-600 text-white w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm">?</span>
+                                <h4 class="text-xs font-black text-indigo-900 uppercase tracking-widest">Phân tích các bước quy đổi:</h4>
+                            </div>
+                            <div id="calculationSteps" class="space-y-4"></div>
+                            <div id="summaryLogic" class="mt-6 pt-6 border-t border-indigo-100 text-xs font-bold text-slate-500 text-center uppercase tracking-widest"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: MÁY TÍNH SỨC CHỨA Ổ ĐĨA (PHẦN CẬP NHẬT) -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <div class="lg:col-span-5 bg-white rounded-[3.5rem] p-10 shadow-xl border border-slate-200 space-y-8">
+                <div class="text-center">
+                    <h3 class="text-xl font-black text-indigo-900 uppercase tracking-tight">Cấu hình bài toán</h3>
+                    <p class="text-slate-400 text-xs mt-1 italic">Nhập thông số để tự động giải bài tập</p>
+                </div>
+
+                <!-- Thiết lập ổ đĩa -->
+                <div class="space-y-4">
+                    <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest block flex items-center gap-2">
+                        <span class="bg-indigo-100 text-indigo-600 px-2 py-0.5 rounded">1</span> Dung lượng ổ đĩa tổng
+                    </label>
+                    <div class="flex gap-2">
+                        <input type="number" id="diskSizeInput" value="2" min="1" 
+                            class="flex-1 px-4 py-4 rounded-2xl bg-slate-50 border-2 border-slate-100 font-black text-2xl outline-none focus:border-indigo-500 transition-all text-center text-indigo-600">
+                        <select id="diskUnitInput" class="px-4 py-4 rounded-2xl bg-indigo-600 font-bold text-white outline-none cursor-pointer">
+                            <option value="TB">TB</option>
+                            <option value="GB" selected>GB</option>
+                            <option value="MB">MB</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Thiết lập tệp tin -->
+                <div class="space-y-4 pt-6 border-t border-slate-100">
+                    <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest block flex items-center gap-2">
+                        <span class="bg-indigo-100 text-indigo-600 px-2 py-0.5 rounded">2</span> Nhập dung lượng 01 tệp tin
+                    </label>
+                    
+                    <div class="grid grid-cols-4 gap-2 mb-4">
+                        <button onclick="selectType('Văn bản', '📄', 5, 'MB')" id="btn-text" class="file-type-selector p-3 rounded-2xl border-2 border-slate-50 bg-slate-50 flex flex-col items-center transition-all group">
+                            <span class="text-2xl mb-1">📄</span>
+                            <span class="text-[8px] font-black uppercase text-slate-400 group-hover:text-indigo-600">V.Bản</span>
+                        </button>
+                        <button onclick="selectType('Âm thanh', '🎵', 50, 'MB')" id="btn-audio" class="file-type-selector p-3 rounded-2xl border-2 border-slate-50 bg-slate-50 flex flex-col items-center transition-all group">
+                            <span class="text-2xl mb-1">🎵</span>
+                            <span class="text-[8px] font-black uppercase text-slate-400 group-hover:text-indigo-600">Nhạc</span>
+                        </button>
+                        <button onclick="selectType('Hình ảnh', '🖼️', 300, 'MB')" id="btn-image" class="file-type-selector p-3 rounded-2xl border-2 border-slate-50 bg-slate-50 flex flex-col items-center transition-all group">
+                            <span class="text-2xl mb-1">🖼️</span>
+                            <span class="text-[8px] font-black uppercase text-slate-400 group-hover:text-indigo-600">Ảnh</span>
+                        </button>
+                        <button onclick="selectType('Phim HD', '🎬', 700, 'MB')" id="btn-video" class="file-type-selector p-3 rounded-2xl border-2 border-slate-50 bg-slate-50 flex flex-col items-center transition-all group">
+                            <span class="text-2xl mb-1">🎬</span>
+                            <span class="text-[8px] font-black uppercase text-slate-400 group-hover:text-indigo-600">Phim</span>
+                        </button>
+                    </div>
+
+                    <div class="flex gap-2">
+                        <input type="number" id="fileSizeInput" value="50" min="1" 
+                            class="flex-1 px-4 py-4 rounded-2xl bg-slate-50 border-2 border-slate-100 font-black text-2xl outline-none focus:border-indigo-500 transition-all text-center text-indigo-600">
+                        <select id="fileUnitInput" class="px-4 py-4 rounded-2xl bg-slate-800 font-bold text-white outline-none cursor-pointer">
+                            <option value="GB">GB</option>
+                            <option value="MB" selected>MB</option>
+                            <option value="KB">KB</option>
+                            <option value="B">B</option>
+                        </select>
+                    </div>
+                    <p class="text-[10px] text-slate-400 text-center font-medium italic mt-2">Dung lượng của một tệp <span id="typeNameText">Âm thanh</span></p>
+                </div>
+            </div>
+
+            <!-- Kết quả giải -->
+            <div class="lg:col-span-7 bg-slate-900 rounded-[3.5rem] p-10 shadow-2xl relative overflow-hidden text-white border-l-8 border-amber-500 flex flex-col">
+                <div class="mb-8">
+                    <h3 class="text-xl font-black uppercase tracking-tight flex items-center gap-3">
+                        <span id="problemIcon" class="text-3xl">📊</span> Giải bài tập chi tiết
+                    </h3>
+                    <div id="problemSummary" class="text-indigo-300 text-sm mt-2 font-medium leading-relaxed italic"></div>
+                </div>
+
+                <div id="mathSolutionBox" class="hidden space-y-6 flex-1">
+                    <div class="bg-indigo-900/30 p-8 rounded-[2.5rem] border border-indigo-500/20 space-y-8">
+                        <!-- Bước 1 -->
+                        <div class="space-y-4">
+                            <p class="text-[10px] font-bold text-indigo-400 uppercase tracking-widest">Bước 1: Đưa về cùng đơn vị đo</p>
+                            <div id="step1Content" class="pl-6 border-l-2 border-indigo-500/30 text-lg font-bold text-slate-200"></div>
+                        </div>
+                        
+                        <!-- Bước 2 -->
+                        <div class="space-y-4 pt-6 border-t border-indigo-500/10">
+                            <p class="text-[10px] font-bold text-indigo-400 uppercase tracking-widest">Bước 2: Thực hiện phép tính chia</p>
+                            <div id="step2Content" class="pl-6 border-l-2 border-indigo-500/30 text-lg font-bold text-slate-200 leading-relaxed"></div>
+                        </div>
+
+                        <!-- Chốt hạ bài giảng -->
+                        <div class="bg-white/5 p-8 rounded-[2rem] text-center space-y-4 border border-white/5">
+                            <div>
+                                <p class="text-[10px] font-bold text-slate-500 uppercase tracking-[0.3em]">KẾT QUẢ PHÉP CHIA</p>
+                                <div class="text-4xl font-black text-slate-300 italic"><span id="rawResult">0,00</span></div>
+                            </div>
+                            
+                            <div class="h-px w-20 bg-indigo-500/30 mx-auto"></div>
+
+                            <div id="finalConclusionBox" class="space-y-2">
+                                <p class="text-[10px] font-bold text-amber-500 uppercase tracking-[0.3em]">CHỐT HẠ KẾT QUẢ</p>
+                                <div id="conclusionText" class="text-2xl font-bold text-white leading-tight">
+                                    Chứa được tối đa <span id="finalCount" class="text-5xl font-black text-amber-400 mx-1">0</span> <span id="unitTerm">tệp</span> hoàn chỉnh.
+                                </div>
+                                <p class="text-[10px] text-slate-400 italic font-medium">
+                                    (* Vì phần dư không đủ để tạo nên 1 tệp mới, ta phải làm tròn xuống)
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-emerald-900/20 p-5 rounded-2xl border border-emerald-900/30 text-center">
+                        <p id="leftoverText" class="text-xs text-emerald-200 font-bold italic tracking-wide"></p>
+                    </div>
+                </div>
+
+                <div id="emptyState" class="flex-1 flex flex-col items-center justify-center opacity-20 py-20">
+                    <div class="text-8xl mb-4">🖊️</div>
+                    <p class="text-slate-400 font-bold uppercase tracking-widest">Đang chờ nhập thông số bài tập...</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // HÀM ĐỊNH DẠNG SỐ THEO PHONG CÁCH VIỆT NAM
+        function formatVN(num, fractionDigits = 0) {
+            if (num === undefined || num === null || isNaN(num)) return "0";
+            let parts = num.toFixed(fractionDigits).split('.');
+            parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+            return parts.join(',');
+        }
+
+        // --- PHẦN 1 & 2: QUY ĐỔI ĐƠN VỊ (KHÔNG ĐỔI) ---
+        const UNITS = ['B', 'KB', 'MB', 'GB', 'TB'];
+        const UNIT_VALS = { 'B': 1, 'KB': 1024, 'MB': 1024*1024, 'GB': 1024*1024*1024, 'TB': 1024*1024*1024*1024 };
+        const UNIT_FULL_NAMES = { 'B': 'Byte (B)', 'KB': 'Kilobyte (KB)', 'MB': 'Megabyte (MB)', 'GB': 'Gigabyte (GB)', 'TB': 'Terabyte (TB)' };
+
+        const input = document.getElementById('convInput');
+        const unitFrom = document.getElementById('unitFrom');
+        const unitTo = document.getElementById('unitTo');
+        const resultDisplay = document.getElementById('convResult');
+        const unitToLabel = document.getElementById('unitToLabel');
+        const stepsContainer = document.getElementById('calculationSteps');
+        const summaryLogic = document.getElementById('summaryLogic');
+
+        function updateConverter() {
+            let val = parseFloat(input.value) || 0;
+            const from = unitFrom.value;
+            const to = unitTo.value;
+            const fromIdx = UNITS.indexOf(from);
+            const toIdx = UNITS.indexOf(to);
+            let currentVal = val;
+            let steps = [];
+            unitToLabel.innerText = UNIT_FULL_NAMES[to];
+
+            if (fromIdx === toIdx) {
+                steps.push(`<div class="flex items-center gap-3 text-slate-500 font-bold step-item"><span>●</span><span>Đơn vị giống nhau.</span></div>`);
+                resultDisplay.innerText = formatVN(val);
+                summaryLogic.innerText = "Giữ nguyên";
+            } else if (fromIdx > toIdx) {
+                summaryLogic.innerText = `Quy tắc: Nhân 1024 (${fromIdx - toIdx} lần)`;
+                for (let i = fromIdx; i > toIdx; i--) {
+                    let nextVal = currentVal * 1024;
+                    steps.push(`<div class="step-item space-y-2"><div class="flex items-center gap-3"><span class="bg-amber-100 text-amber-600 w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black">×</span><span class="text-xs font-bold text-slate-400 uppercase tracking-tighter">Từ ${UNITS[i]} sang ${UNITS[i-1]}</span></div><div class="pl-9 font-bold text-slate-700 text-sm">${formatVN(currentVal)} x 1024 = <span class="text-indigo-600">${formatVN(nextVal)}</span> ${UNITS[i-1]}</div></div>`);
+                    currentVal = nextVal;
+                }
+                resultDisplay.innerText = formatVN(currentVal);
+            } else {
+                summaryLogic.innerText = `Quy tắc: Chia 1024 (${toIdx - fromIdx} lần)`;
+                for (let i = fromIdx; i < toIdx; i++) {
+                    let nextVal = currentVal / 1024;
+                    steps.push(`<div class="step-item space-y-2"><div class="flex items-center gap-3"><span class="bg-cyan-100 text-cyan-600 w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black">÷</span><span class="text-xs font-bold text-slate-400 uppercase tracking-tighter">Từ ${UNITS[i]} sang ${UNITS[i+1]}</span></div><div class="pl-9 font-bold text-slate-700 text-sm">${formatVN(currentVal)} : 1024 = <span class="text-indigo-600">${formatVN(nextVal, 6)}</span> ${UNITS[i+1]}</div></div>`);
+                    currentVal = nextVal;
+                }
+                resultDisplay.innerText = formatVN(currentVal, 6);
+            }
+            stepsContainer.innerHTML = steps.join('');
+        }
+
+        input.addEventListener('input', updateConverter);
+        unitFrom.addEventListener('change', updateConverter);
+        unitTo.addEventListener('change', updateConverter);
+
+        // --- PHẦN 3: MÁY TÍNH SỨC CHỨA (PHẦN CẬP NHẬT CHỐT DẤU CHIA :) ---
+        let currentType = "Âm thanh";
+        let currentIcon = "🎵";
+
+        const typeTerms = {
+            'Văn bản': 'tệp văn bản',
+            'Âm thanh': 'bài hát',
+            'Hình ảnh': 'bức ảnh',
+            'Phim HD': 'bộ phim'
+        };
+
+        function selectType(name, icon, defaultSize, defaultUnit) {
+            currentType = name;
+            currentIcon = icon;
+            document.getElementById('typeNameText').innerText = name;
+            document.getElementById('problemIcon').innerText = icon;
+            document.getElementById('fileSizeInput').value = defaultSize;
+            document.getElementById('fileUnitInput').value = defaultUnit;
+            document.getElementById('unitTerm').innerText = typeTerms[name] || 'tệp';
+            
+            document.querySelectorAll('.file-type-selector').forEach(btn => btn.classList.remove('file-type-active'));
+            const btnMap = {'Văn bản': 'btn-text', 'Âm thanh': 'btn-audio', 'Hình ảnh': 'btn-image', 'Phim HD': 'btn-video'};
+            if(btnMap[name]) document.getElementById(btnMap[name]).classList.add('file-type-active');
+
+            calculateProblem();
+        }
+
+        function calculateProblem() {
+            const diskSize = parseFloat(document.getElementById('diskSizeInput').value);
+            const diskUnit = document.getElementById('diskUnitInput').value;
+            const fileSize = parseFloat(document.getElementById('fileSizeInput').value);
+            const fileUnit = document.getElementById('fileUnitInput').value;
+
+            if(!diskSize || !fileSize) return;
+
+            document.getElementById('emptyState').classList.add('hidden');
+            document.getElementById('mathSolutionBox').classList.remove('hidden');
+
+            document.getElementById('problemSummary').innerText = `Bài toán: Một ổ đĩa dung lượng ${formatVN(diskSize)} ${diskUnit} có thể chứa tối đa bao nhiêu ${typeTerms[currentType]} (dung lượng mỗi tệp là ${formatVN(fileSize)} ${fileUnit})?`;
+
+            const diskTotalBytes = diskSize * UNIT_VALS[diskUnit];
+            const fileTotalBytes = fileSize * UNIT_VALS[fileUnit];
+
+            // BƯỚC 1: QUY ĐỔI
+            const step1El = document.getElementById('step1Content');
+            if (diskUnit === fileUnit) {
+                step1El.innerHTML = `Đã cùng đơn vị đo (<span class="text-indigo-400">${diskUnit}</span>).`;
+            } else {
+                const diskIdx = UNITS.indexOf(diskUnit);
+                const fileIdx = UNITS.indexOf(fileUnit);
+                if (diskIdx > fileIdx) {
+                    let multiplier = 1;
+                    for(let i=diskIdx; i > fileIdx; i--) multiplier *= 1024;
+                    const converted = diskSize * multiplier;
+                    step1El.innerHTML = `Đổi dung lượng ổ đĩa sang đơn vị <span class="text-indigo-400">${fileUnit}</span>:<br>
+                                       ${formatVN(diskSize)} ${diskUnit} = ${formatVN(converted)} ${fileUnit}`;
+                } else {
+                    let divider = 1;
+                    for(let i=fileIdx; i > diskIdx; i--) divider *= 1024;
+                    const converted = fileSize / divider;
+                    step1El.innerHTML = `Đổi dung lượng tệp tin sang đơn vị <span class="text-indigo-400">${diskUnit}</span>:<br>
+                                       ${formatVN(fileSize)} ${fileUnit} = ${formatVN(converted, 6)} ${diskUnit}`;
+                }
+            }
+
+            // BƯỚC 2: PHÉP CHIA VÀ CHỐT HẠ
+            const rawCount = diskTotalBytes / fileTotalBytes;
+            const finalCount = Math.floor(rawCount);
+            const leftoverBytes = diskTotalBytes % fileTotalBytes;
+            
+            const displayUnit = UNITS.indexOf(fileUnit) < UNITS.indexOf(diskUnit) ? fileUnit : diskUnit;
+            const displayDisk = diskTotalBytes / UNIT_VALS[displayUnit];
+            const displayFile = fileTotalBytes / UNIT_VALS[displayUnit];
+
+            // Đã đổi dấu / thành : theo yêu cầu
+            document.getElementById('step2Content').innerHTML = `
+                <span class="text-slate-400 text-sm font-normal italic">Áp dụng công thức: Tổng dung lượng : Dung lượng 1 tệp</span> <br>
+                ${formatVN(displayDisk)} <span class="text-indigo-500 font-black mx-1">:</span> ${formatVN(displayFile)}
+            `;
+
+            document.getElementById('rawResult').innerText = formatVN(rawCount, 3);
+            document.getElementById('finalCount').innerText = formatVN(finalCount);
+            
+            let leftoverDisplay = "";
+            if (leftoverBytes > 0) {
+                const leftoverMB = leftoverBytes / UNIT_VALS['MB'];
+                leftoverDisplay = `Dư khoảng ${formatVN(leftoverMB, 2)} MB (không đủ để tạo thêm tệp hoàn chỉnh).`;
+            } else {
+                leftoverDisplay = "Vừa khít, không còn dư chút nào.";
+            }
+            document.getElementById('leftoverText').innerText = leftoverDisplay;
+        }
+
+        document.getElementById('diskSizeInput').oninput = calculateProblem;
+        document.getElementById('diskUnitInput').onchange = calculateProblem;
+        document.getElementById('fileSizeInput').oninput = calculateProblem;
+        document.getElementById('fileUnitInput').onchange = calculateProblem;
+
+        updateConverter();
+        selectType('Hình ảnh', '🖼️', 12, 'MB');
+    </script>
+</body>
+</html>

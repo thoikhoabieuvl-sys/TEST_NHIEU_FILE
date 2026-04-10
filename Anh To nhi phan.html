@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mô phỏng Mã hóa Hình ảnh - Tin học 6</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Fira+Code:wght@500&display=swap');
+        body { font-family: 'Inter', sans-serif; overflow-x: hidden; }
+        .binary-font { font-family: 'Fira Code', monospace; }
+
+        /* Grid Styling */
+        .pixel-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 2px;
+            background-color: #cbd5e1;
+            border: 4px solid #94a3b8;
+            border-radius: 8px;
+            overflow: hidden;
+            width: 320px;
+            height: 320px;
+        }
+        .pixel {
+            background-color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+        }
+        .pixel.active { background-color: #1e293b; color: white; }
+        .pixel:hover { filter: brightness(0.9); }
+
+        /* Scanner Laser Line */
+        #laserLine {
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(to right, transparent, #ef4444, transparent);
+            box-shadow: 0 0 15px #ef4444;
+            display: none;
+            z-index: 50;
+            pointer-events: none;
+            transition: top 0.3s ease;
+        }
+
+        .highlight-row-grid {
+            outline: 3px solid #ef4444;
+            outline-offset: -3px;
+            z-index: 40;
+        }
+
+        /* Flying Animation */
+        .flying-byte {
+            position: fixed;
+            z-index: 100;
+            pointer-events: none;
+            transition: all 1s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .byte-box {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px 15px;
+            border-radius: 12px;
+            background: rgba(30, 41, 59, 0.8);
+            margin: 5px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            min-width: 140px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .bounce-in { animation: bounce-in 0.5s ease-out forwards; }
+        @keyframes bounce-in {
+            0% { transform: translateY(10px); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-800">
+
+    <nav class="bg-white shadow-sm border-b border-slate-200 py-4 px-6 sticky top-0 z-50">
+        <div class="max-w-[1200px] mx-auto flex justify-between items-center">
+            <div class="flex items-center">
+                <div class="bg-red-600 p-2.5 rounded-xl mr-4 shadow-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                </div>
+                <h1 class="text-xl font-bold text-slate-800 uppercase tracking-tight">Mô phỏng: Mã hóa Hình ảnh (Pixel)</h1>
+            </div>
+            <div class="bg-red-50 px-4 py-1.5 rounded-full text-xs font-bold text-red-600 border border-red-100 uppercase">
+                8x8 Pixel = 64 Bit
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-[1200px] mx-auto p-6 space-y-8">
+        
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <div class="lg:col-span-7 bg-white rounded-3xl shadow-sm border border-slate-200 p-8 flex flex-col items-center">
+                <div class="mb-6 text-center">
+                    <h2 class="text-sm font-bold text-slate-400 uppercase tracking-widest mb-2">Bản vẽ Pixel (8x8)</h2>
+                    <p class="text-xs text-slate-500 italic">Click vào các ô để đổi màu: Đen (1) / Trắng (0)</p>
+                </div>
+
+                <div class="relative">
+                    <div id="laserLine"></div>
+                    <div id="pixelGrid" class="pixel-grid">
+                        </div>
+                </div>
+
+                <div class="mt-8 flex flex-wrap justify-center gap-3">
+                    <button onclick="loadTemplate('A')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-xl text-sm font-bold transition-all">Mẫu chữ A</button>
+                    <button onclick="loadTemplate('Heart')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-xl text-sm font-bold transition-all">Mẫu Trái tim</button>
+                    <button onclick="clearGrid()" class="px-4 py-2 border-2 border-slate-100 hover:bg-slate-50 rounded-xl text-sm font-bold transition-all text-slate-500">Xóa trắng</button>
+                </div>
+            </div>
+
+            <div class="lg:col-span-5 space-y-6">
+                <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-8 space-y-6">
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center">
+                            <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Tốc độ quét</label>
+                            <span id="speedValue" class="text-xs font-bold text-red-600 bg-red-50 px-3 py-1 rounded-lg">1.0s</span>
+                        </div>
+                        <input type="range" id="speedSlider" min="400" max="3000" step="100" value="1000" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-red-600" oninput="document.getElementById('speedValue').innerText = (this.value/1000).toFixed(1) + 's'">
+                    </div>
+
+                    <div class="space-y-3">
+                        <button onclick="startScan('step')" id="stepBtn" class="w-full bg-red-600 hover:bg-red-700 text-white font-black py-5 rounded-2xl shadow-xl shadow-red-100 text-lg transition-all active:scale-95">
+                            Quét từng dòng
+                        </button>
+                        <button onclick="startScan('full')" id="fullBtn" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-4 rounded-2xl shadow-lg transition-all active:scale-95">
+                            Quét tự động toàn bộ
+                        </button>
+                    </div>
+
+                    <div id="instructionTip" class="bg-amber-50 border-l-4 border-amber-400 p-4 text-amber-800 text-sm italic">
+                        Mẹo: Mỗi dòng trong hình tương ứng với 1 dãy 8 bit (1 Byte).
+                    </div>
+                </div>
+
+                <div class="bg-slate-800 text-white p-8 rounded-3xl shadow-xl">
+                    <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">Nguyên tắc mã hóa ảnh:</h4>
+                    <ul class="space-y-4 text-sm">
+                        <li class="flex items-start gap-3">
+                            <span class="bg-white text-slate-800 w-6 h-6 rounded flex-shrink-0 flex items-center justify-center font-bold">0</span>
+                            <span>Ô màu <strong>Trắng</strong> được máy tính hiểu là số 0.</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="bg-slate-600 text-white w-6 h-6 rounded flex-shrink-0 flex items-center justify-center font-bold border border-slate-500">1</span>
+                            <span>Ô màu <strong>Đen</strong> được máy tính hiểu là số 1.</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <section id="resultSection" class="hidden bg-slate-900 rounded-[3rem] p-10 shadow-2xl relative border-4 border-slate-800">
+            <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-red-500 to-orange-500"></div>
+            <h3 class="text-slate-500 uppercase tracking-[0.3em] text-[10px] mb-8 font-bold text-center">DỮ LIỆU NHỊ PHÂN CỦA HÌNH ẢNH (8 BYTES)</h3>
+            <div id="bitsContainer" class="flex flex-wrap justify-center gap-3 min-h-[140px] items-start"></div>
+        </section>
+
+    </main>
+
+    <script>
+        const GRID_SIZE = 8;
+        let pixels = [];
+        let isScanning = false;
+        let currentRow = 0;
+
+        // Templates
+        const TEMPLATES = {
+            'A': [
+                0,0,0,1,1,0,0,0,
+                0,0,1,1,1,1,0,0,
+                0,1,1,0,0,1,1,0,
+                0,1,1,0,0,1,1,0,
+                0,1,1,1,1,1,1,0,
+                0,1,1,0,0,1,1,0,
+                0,1,1,0,0,1,1,0,
+                0,0,0,0,0,0,0,0
+            ],
+            'Heart': [
+                0,1,1,0,0,1,1,0,
+                1,1,1,1,1,1,1,1,
+                1,1,1,1,1,1,1,1,
+                1,1,1,1,1,1,1,1,
+                0,1,1,1,1,1,1,0,
+                0,0,1,1,1,1,0,0,
+                0,0,0,1,1,0,0,0,
+                0,0,0,0,0,0,0,0
+            ]
+        };
+
+        function initGrid() {
+            const gridEl = document.getElementById('pixelGrid');
+            gridEl.innerHTML = '';
+            pixels = [];
+            for (let i = 0; i < GRID_SIZE * GRID_SIZE; i++) {
+                const pixel = document.createElement('div');
+                pixel.className = 'pixel';
+                pixel.dataset.index = i;
+                pixel.innerText = '0';
+                pixel.onclick = () => togglePixel(i);
+                gridEl.appendChild(pixel);
+                pixels.push(0);
+            }
+        }
+
+        function togglePixel(index) {
+            if (isScanning) return;
+            pixels[index] = pixels[index] === 0 ? 1 : 0;
+            const el = document.querySelectorAll('.pixel')[index];
+            el.innerText = pixels[index];
+            el.classList.toggle('active', pixels[index] === 1);
+        }
+
+        function loadTemplate(key) {
+            const pattern = TEMPLATES[key];
+            const els = document.querySelectorAll('.pixel');
+            pattern.forEach((val, i) => {
+                pixels[i] = val;
+                els[i].innerText = val;
+                els[i].classList.toggle('active', val === 1);
+            });
+            resetScanState();
+        }
+
+        function clearGrid() {
+            pixels = pixels.map(() => 0);
+            document.querySelectorAll('.pixel').forEach(el => {
+                el.innerText = '0';
+                el.classList.remove('active');
+            });
+            resetScanState();
+        }
+
+        function resetScanState() {
+            currentRow = 0;
+            isScanning = false;
+            document.getElementById('bitsContainer').innerHTML = '';
+            document.getElementById('resultSection').classList.add('hidden');
+            document.getElementById('laserLine').style.display = 'none';
+            document.getElementById('stepBtn').innerText = "Quét từng dòng";
+            document.getElementById('stepBtn').disabled = false;
+        }
+
+        async function startScan(mode) {
+            if (isScanning && mode === 'full') return;
+            
+            if (!isScanning) {
+                isScanning = true;
+                document.getElementById('bitsContainer').innerHTML = '';
+                document.getElementById('resultSection').classList.remove('hidden');
+                document.getElementById('laserLine').style.display = 'block';
+                currentRow = 0;
+            }
+
+            if (mode === 'step') {
+                await scanNextRow();
+            } else {
+                document.getElementById('stepBtn').disabled = true;
+                while (currentRow < GRID_SIZE) {
+                    await scanNextRow();
+                }
+                document.getElementById('stepBtn').disabled = false;
+            }
+        }
+
+        async function scanNextRow() {
+            if (currentRow >= GRID_SIZE) return;
+
+            const speed = parseInt(document.getElementById('speedSlider').value);
+            const laser = document.getElementById('laserLine');
+            const gridRect = document.getElementById('pixelGrid').getBoundingClientRect();
+            const pixelHeight = gridRect.height / GRID_SIZE;
+
+            // Position laser
+            laser.style.top = `${currentRow * pixelHeight}px`;
+            
+            // Highlight row in grid
+            const allPixels = document.querySelectorAll('.pixel');
+            allPixels.forEach(p => p.classList.remove('highlight-row-grid'));
+            for (let i = 0; i < GRID_SIZE; i++) {
+                allPixels[currentRow * GRID_SIZE + i].classList.add('highlight-row-grid');
+            }
+
+            // Get row bits
+            let rowBits = "";
+            for (let i = 0; i < GRID_SIZE; i++) {
+                rowBits += pixels[currentRow * GRID_SIZE + i];
+            }
+
+            // Create target byte box
+            const container = document.getElementById('bitsContainer');
+            const byteBox = document.createElement('div');
+            byteBox.className = 'byte-box opacity-0';
+            byteBox.innerHTML = `
+                <div class="text-[10px] text-slate-500 font-bold mb-1">Dòng ${currentRow + 1}</div>
+                <div class="binary-font text-red-400 text-2xl font-black">${rowBits}</div>
+            `;
+            container.appendChild(byteBox);
+
+            // Fly animation
+            await animateRowFlying(currentRow, rowBits, byteBox, speed);
+
+            currentRow++;
+            if (currentRow >= GRID_SIZE) {
+                finishScan();
+            } else {
+                document.getElementById('stepBtn').innerText = `Quét dòng tiếp theo (${currentRow + 1})`;
+            }
+        }
+
+        function animateRowFlying(rowIdx, bits, targetEl, duration) {
+            return new Promise((resolve) => {
+                const gridEl = document.getElementById('pixelGrid');
+                const gridRect = gridEl.getBoundingClientRect();
+                const pixelHeight = gridRect.height / GRID_SIZE;
+                
+                const flyer = document.createElement('div');
+                flyer.className = 'flying-byte binary-font bg-red-600 text-white px-4 py-2 rounded-xl font-black text-xl shadow-2xl';
+                flyer.innerText = bits;
+                
+                // Start from center of current row
+                flyer.style.left = `${gridRect.left + gridRect.width/4}px`;
+                flyer.style.top = `${gridRect.top + (rowIdx * pixelHeight)}px`;
+                flyer.style.transitionDuration = `${duration}ms`;
+                document.body.appendChild(flyer);
+
+                const targetRect = targetEl.getBoundingClientRect();
+
+                requestAnimationFrame(() => {
+                    flyer.style.left = `${targetRect.left}px`;
+                    flyer.style.top = `${targetRect.top}px`;
+                    flyer.style.transform = 'scale(0.8)';
+                });
+
+                setTimeout(() => {
+                    targetEl.classList.remove('opacity-0');
+                    targetEl.classList.add('bounce-in');
+                    if (document.body.contains(flyer)) document.body.removeChild(flyer);
+                    resolve();
+                }, duration);
+            });
+        }
+
+        function finishScan() {
+            document.getElementById('laserLine').style.display = 'none';
+            document.querySelectorAll('.pixel').forEach(p => p.classList.remove('highlight-row-grid'));
+            document.getElementById('stepBtn').innerText = "Đã quét xong!";
+            document.getElementById('stepBtn').disabled = true;
+            document.getElementById('instructionTip').innerText = "Hoàn thành! Toàn bộ 64 pixel đã được chuyển đổi thành 8 Byte dữ liệu.";
+            isScanning = false;
+        }
+
+        initGrid();
+    </script>
+</body>
+</html>

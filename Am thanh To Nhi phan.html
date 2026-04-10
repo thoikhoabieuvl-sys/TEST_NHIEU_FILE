@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mô phỏng Mã hóa Âm thanh - Tin học 6</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Fira+Code:wght@500&display=swap');
+        body { font-family: 'Inter', sans-serif; overflow-x: hidden; }
+        .binary-font { font-family: 'Fira Code', monospace; }
+
+        /* Màn hình hiển thị sóng âm */
+        .scope-screen {
+            background-color: #0f172a;
+            border: 4px solid #334155;
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+            height: 220px;
+        }
+        #waveCanvas { width: 100%; height: 100%; }
+
+        @keyframes vibrate {
+            0%, 100% { transform: translate(0,0); }
+            25% { transform: translate(2px, -2px); }
+            75% { transform: translate(-2px, 2px); }
+        }
+        .vibrating { animation: vibrate 0.1s infinite; }
+
+        .flying-bit {
+            position: fixed;
+            z-index: 100;
+            pointer-events: none;
+            transition: all 1s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .byte-box {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px 15px;
+            border-radius: 12px;
+            background: rgba(30, 41, 59, 0.9);
+            margin: 4px;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        .bounce-in { animation: bounce-in 0.5s ease-out forwards; }
+        @keyframes bounce-in {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Modal cho bảng giải thích */
+        #explainModal { backdrop-filter: blur(8px); }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-800">
+
+    <!-- Header -->
+    <nav class="bg-white shadow-sm border-b border-slate-200 py-4 px-6 sticky top-0 z-50">
+        <div class="max-w-[1200px] mx-auto flex justify-between items-center">
+            <div class="flex items-center">
+                <div class="bg-cyan-600 p-2.5 rounded-xl mr-4 shadow-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                    </svg>
+                </div>
+                <h1 class="text-xl font-bold text-slate-800 uppercase tracking-tight">Mô phỏng: Âm thanh → Dãy Bit</h1>
+            </div>
+            <div class="bg-cyan-50 px-4 py-1.5 rounded-full text-xs font-bold text-cyan-600 border border-cyan-100 uppercase">
+                Hình 1.5 - Nốt La 440 Hz
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-[1200px] mx-auto p-6 space-y-8">
+        
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- LEFT: SCOPE & FREQUENCY (7/12) -->
+            <div class="lg:col-span-7 space-y-6">
+                <div class="bg-white rounded-[2.5rem] shadow-sm border border-slate-200 p-8">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-xs font-bold text-slate-400 uppercase tracking-widest italic">Màn hình Oscilloscope (Sóng âm)</h2>
+                        <div id="freqBadge" class="bg-cyan-600 text-white px-5 py-2 rounded-2xl text-2xl font-black shadow-lg shadow-cyan-200">440 Hz</div>
+                    </div>
+                    
+                    <div class="scope-screen">
+                        <canvas id="waveCanvas"></canvas>
+                    </div>
+
+                    <div class="mt-8 flex items-center gap-6 bg-slate-50 p-6 rounded-[2rem] border border-slate-100">
+                        <div id="speakerIcon" class="text-5xl">🔊</div>
+                        <div class="flex-1 space-y-3">
+                            <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Kéo để chỉnh Tần số rung (Hertz)</label>
+                            <input type="range" id="freqSlider" min="100" max="1000" value="440" class="w-full h-2.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-cyan-600">
+                            <div class="flex justify-between text-[10px] text-slate-400 font-bold">
+                                <span>100 Hz (TRẦM)</span>
+                                <span>1000 Hz (BỔNG)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <button onclick="setNoteLa()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-4 rounded-2xl transition-all shadow-lg text-sm uppercase">Nốt La Chuẩn (440Hz)</button>
+                    <button onclick="startEncoding()" class="bg-cyan-500 hover:bg-cyan-600 text-white font-black py-4 rounded-2xl shadow-xl shadow-cyan-100 transition-all active:scale-95 text-sm uppercase">Bắt đầu Mã hóa Bit</button>
+                </div>
+            </div>
+
+            <!-- RIGHT: LOGIC (5/12) -->
+            <div class="lg:col-span-5 flex flex-col">
+                <div class="bg-indigo-900 text-white p-8 rounded-[3rem] shadow-2xl flex-1 flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-cyan-400 text-xs font-black uppercase tracking-[0.2em] mb-6">Chu trình số hóa:</h3>
+                        <div class="space-y-8">
+                            <div class="flex items-center gap-5 group">
+                                <div class="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center text-2xl group-hover:bg-cyan-500 transition-colors">🎸</div>
+                                <div>
+                                    <p class="text-[10px] font-bold text-cyan-300 uppercase">Bước 1</p>
+                                    <p class="font-bold">Dây đàn rung lên</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-5 group">
+                                <div class="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center text-2xl group-hover:bg-cyan-500 transition-colors">📏</div>
+                                <div>
+                                    <p class="text-[10px] font-bold text-cyan-300 uppercase">Bước 2</p>
+                                    <p class="font-bold text-slate-200">Đo tốc độ rung (Số Hertz)</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-5 group">
+                                <div class="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center text-2xl group-hover:bg-cyan-500 transition-colors">💻</div>
+                                <div>
+                                    <p class="text-[10px] font-bold text-cyan-300 uppercase">Bước 3</p>
+                                    <p class="font-bold text-slate-200">Chuyển con số đó thành Bit</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-10 p-6 bg-white/5 rounded-[2rem] border border-white/10 italic text-sm text-slate-300">
+                        "Mọi âm thanh phức tạp đều được máy tính băm nhỏ thành các con số rung động, rồi lưu trữ bằng 0 và 1."
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RESULTS SECTION -->
+        <section id="resultSection" class="hidden bg-slate-900 rounded-[3.5rem] p-12 shadow-2xl relative border-4 border-slate-800 animate-fade-in">
+            <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-600"></div>
+            <div class="flex flex-col md:flex-row justify-between items-center mb-10 gap-6">
+                <h3 class="text-slate-500 uppercase tracking-[0.5em] text-[10px] font-bold">DÃY BIT BIỂU DIỄN TẦN SỐ</h3>
+                <button onclick="toggleExplainModal(true)" class="px-6 py-2 bg-indigo-600/30 hover:bg-indigo-600 text-indigo-300 hover:text-white rounded-full text-xs font-bold border border-indigo-500/30 transition-all">
+                    Xem cách tính ra dãy Bit này?
+                </button>
+            </div>
+            
+            <div id="binaryContainer" class="flex flex-wrap justify-center gap-3 min-h-[100px] mb-12"></div>
+
+            <div class="flex flex-col items-center gap-4 bg-slate-800/50 p-8 rounded-[2.5rem] border border-slate-700/50">
+                <div class="flex items-center gap-8">
+                    <div id="decimalResult" class="text-slate-400 text-3xl font-black italic uppercase">440 HZ</div>
+                    <div class="text-cyan-600 text-4xl">➔</div>
+                    <div id="binaryFinal" class="binary-font text-cyan-400 text-5xl font-black tracking-[0.2em] drop-shadow-[0_0_15px_rgba(34,211,238,0.4)]"></div>
+                </div>
+                <p class="text-slate-500 text-[10px] font-bold uppercase tracking-widest">Ngôn ngữ máy tính</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- EXPLAIN MODAL -->
+    <div id="explainModal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-6 bg-slate-950/80">
+        <div class="bg-white w-full max-w-lg rounded-[2.5rem] shadow-2xl overflow-hidden relative">
+            <div class="bg-slate-100 p-6 border-b flex justify-between items-center">
+                <h4 class="font-black text-slate-800 uppercase tracking-tight">Logic chuyển đổi (Hệ 10 ➔ Hệ 2)</h4>
+                <button onclick="toggleExplainModal(false)" class="text-slate-400 hover:text-red-500">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div class="p-8 max-h-[60vh] overflow-y-auto custom-scrollbar">
+                <p class="text-sm text-slate-600 mb-6 italic">Chúng ta lấy tần số chia cho 2 liên tiếp cho đến khi thương bằng 0, sau đó lấy các số dư từ dưới lên.</p>
+                <table class="w-full text-sm">
+                    <thead class="bg-slate-50 text-[10px] text-slate-400 uppercase">
+                        <tr>
+                            <th class="py-3 text-left">Phép tính</th>
+                            <th class="py-3 text-center">Thương</th>
+                            <th class="py-3 text-right">Số dư (Bit)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="modalTableBody" class="divide-y binary-font text-lg font-bold">
+                        <!-- Content -->
+                    </tbody>
+                </table>
+            </div>
+            <div class="p-6 bg-cyan-600 text-white text-center font-black">
+                DÃY BIT: <span id="modalBinaryResult" class="tracking-widest"></span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('waveCanvas');
+        const ctx = canvas.getContext('2d');
+        const slider = document.getElementById('freqSlider');
+        const freqBadge = document.getElementById('freqBadge');
+        const speaker = document.getElementById('speakerIcon');
+        
+        let offset = 0;
+
+        function resize() {
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        function drawWave() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const freq = parseInt(slider.value);
+            const displayFreq = freq / 40;
+            const amplitude = 40;
+            const centerY = canvas.height / 2;
+
+            ctx.beginPath();
+            ctx.lineWidth = 5;
+            ctx.strokeStyle = '#22d3ee';
+            ctx.shadowBlur = 15;
+            ctx.shadowColor = 'rgba(34, 211, 238, 0.6)';
+
+            for (let x = 0; x < canvas.width; x++) {
+                const y = centerY + Math.sin(x * displayFreq * 0.04 + offset) * amplitude;
+                if (x === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+
+            offset -= (freq / 1500); 
+            requestAnimationFrame(drawWave);
+
+            if (freq > 200) speaker.classList.add('vibrating');
+            else speaker.classList.remove('vibrating');
+        }
+        drawWave();
+
+        slider.oninput = function() {
+            freqBadge.innerText = this.value + ' Hz';
+            document.getElementById('resultSection').classList.add('hidden');
+        };
+
+        function setNoteLa() {
+            slider.value = 440;
+            freqBadge.innerText = '440 Hz';
+            document.getElementById('resultSection').classList.add('hidden');
+        }
+
+        async function startEncoding() {
+            const val = parseInt(slider.value);
+            const binary = val.toString(2);
+            
+            const section = document.getElementById('resultSection');
+            const container = document.getElementById('binaryContainer');
+            const decRes = document.getElementById('decimalResult');
+            const binFin = document.getElementById('binaryFinal');
+
+            section.classList.remove('hidden');
+            container.innerHTML = '';
+            decRes.innerText = val + ' Hz';
+            binFin.innerText = '';
+            
+            section.scrollIntoView({ behavior: 'smooth' });
+
+            for (let i = 0; i < binary.length; i++) {
+                await flyBitEffect(binary[i], i);
+                binFin.innerText += binary[i];
+                await new Promise(r => setTimeout(r, 100));
+            }
+        }
+
+        function flyBitEffect(val, idx) {
+            return new Promise((resolve) => {
+                const source = document.getElementById('freqBadge');
+                const sRect = source.getBoundingClientRect();
+                
+                const flyer = document.createElement('div');
+                flyer.className = 'flying-bit binary-font bg-cyan-600 text-white px-4 py-2 rounded-xl font-black text-2xl shadow-2xl';
+                flyer.innerText = val;
+                flyer.style.left = `${sRect.left}px`;
+                flyer.style.top = `${sRect.top}px`;
+                flyer.style.transitionDuration = '0.8s';
+                document.body.appendChild(flyer);
+
+                const bitBox = document.createElement('div');
+                bitBox.className = 'byte-box opacity-0';
+                bitBox.innerHTML = `<div class="binary-font text-cyan-400 text-3xl font-black">${val}</div>`;
+                document.getElementById('binaryContainer').appendChild(bitBox);
+                
+                const tRect = bitBox.getBoundingClientRect();
+
+                requestAnimationFrame(() => {
+                    flyer.style.left = `${tRect.left}px`;
+                    flyer.style.top = `${tRect.top}px`;
+                    flyer.style.transform = 'scale(0.5)';
+                    flyer.style.opacity = '0';
+                });
+
+                setTimeout(() => {
+                    bitBox.classList.remove('opacity-0');
+                    bitBox.classList.add('bounce-in');
+                    if (document.body.contains(flyer)) document.body.removeChild(flyer);
+                    resolve();
+                }, 800);
+            });
+        }
+
+        function toggleExplainModal(show) {
+            const modal = document.getElementById('explainModal');
+            if (show) {
+                modal.classList.remove('hidden');
+                generateExplainTable();
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        function generateExplainTable() {
+            let val = parseInt(slider.value);
+            const tbody = document.getElementById('modalTableBody');
+            const resDisplay = document.getElementById('modalBinaryResult');
+            tbody.innerHTML = '';
+            
+            let bits = [];
+            let temp = val;
+            
+            if (temp === 0) {
+                bits.push(0);
+                addRow(0, 0, 0);
+            } else {
+                while (temp > 0) {
+                    let rem = temp % 2;
+                    let quo = Math.floor(temp / 2);
+                    addRow(`${temp} : 2`, quo, rem);
+                    bits.push(rem);
+                    temp = quo;
+                }
+            }
+            resDisplay.innerText = bits.reverse().join('');
+        }
+
+        function addRow(calc, quo, rem) {
+            const tbody = document.getElementById('modalTableBody');
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td class="py-4 text-slate-700">${calc}</td>
+                <td class="py-4 text-center text-slate-400">${quo}</td>
+                <td class="py-4 text-right text-cyan-600">${rem}</td>
+            `;
+            tbody.appendChild(row);
+        }
+    </script>
+</body>
+</html>

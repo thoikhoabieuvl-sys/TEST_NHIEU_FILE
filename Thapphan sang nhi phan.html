@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Máy chuyển đổi Nhị phân - Bản chuẩn Sư phạm Byte (Fixed)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Fira+Code:wght@500&display=swap');
+        body { font-family: 'Inter', sans-serif; overflow-x: hidden; }
+        .binary-font { font-family: 'Fira Code', monospace; }
+        .step-row { transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        .pulse-blue { animation: pulse-blue 2s infinite; }
+        @keyframes pulse-blue {
+            0%, 100% { background-color: rgba(219, 234, 254, 1); }
+            50% { background-color: rgba(191, 219, 254, 1); }
+        }
+        .reveal-node { animation: zoomIn 0.3s ease-out; }
+        @keyframes zoomIn {
+            from { opacity: 0; transform: scale(0.5); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .flying-bit {
+            position: fixed;
+            z-index: 100;
+            pointer-events: none;
+            /* Transition duration will be set dynamically via JS */
+            transition: all 1s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        .bit-placeholder {
+            display: inline-block;
+            width: 1.1ch;
+            min-height: 1.2em;
+            transition: all 0.3s;
+        }
+        .byte-container {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.03);
+            margin: 0 8px;
+            border: 1px dashed rgba(255,255,255,0.1);
+        }
+        .byte-label {
+            font-size: 10px;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-800">
+
+    <!-- Header -->
+    <nav class="bg-white shadow-sm border-b border-slate-200 py-3 px-6 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center">
+                <div class="bg-indigo-600 p-2 rounded-lg mr-3 shadow-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                    </svg>
+                </div>
+                <h1 class="text-lg font-bold text-slate-800 uppercase tracking-tight">Học liệu số: Mã hóa Nhị phân</h1>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="hidden md:block bg-indigo-50 px-3 py-1 rounded-full text-[10px] font-bold text-indigo-600 border border-indigo-100 uppercase">
+                    Quy tắc 8-Bit (1 Byte)
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 min-h-[calc(100vh-64px)]">
+        
+        <!-- CỘT TRÁI: ĐIỀU KHIỂN & KẾT QUẢ -->
+        <div class="p-6 md:p-10 border-r border-slate-200 bg-white flex flex-col space-y-6">
+            
+            <!-- Bước 1: Thiết lập -->
+            <section class="space-y-4">
+                <label class="block text-sm font-bold text-slate-400 uppercase tracking-wider">Bước 1: Thiết lập số & Chế độ</label>
+                <input 
+                    type="number" 
+                    id="decimalInput" 
+                    placeholder="Nhập số thập phân..." 
+                    class="w-full px-6 py-4 rounded-2xl border-2 border-slate-100 bg-slate-50 focus:border-indigo-500 focus:bg-white text-2xl font-bold outline-none transition-all"
+                >
+                <div class="grid grid-cols-2 gap-3">
+                    <button onclick="initMode('step')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-2xl shadow-lg transition-all active:scale-95 text-sm">Dạy từng bước</button>
+                    <button onclick="initMode('full')" class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-4 rounded-2xl shadow-lg transition-all active:scale-95 text-sm">Chạy nhanh toàn bộ</button>
+                </div>
+            </section>
+
+            <!-- Bước 2: Điều khiển bài giảng -->
+            <section id="controlArea" class="hidden space-y-6 pt-6 border-t border-slate-100">
+                <!-- Tốc độ -->
+                <div class="space-y-3 bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                    <div class="flex justify-between items-center">
+                        <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Tốc độ bay (Giây)</label>
+                        <span id="speedValue" class="text-xs font-bold text-indigo-600 bg-indigo-100 px-2 py-1 rounded">1.0s</span>
+                    </div>
+                    <input 
+                        type="range" id="speedSlider" min="500" max="5000" step="100" value="1000"
+                        class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600"
+                        oninput="document.getElementById('speedValue').innerText = (this.value/1000).toFixed(1) + 's'"
+                    >
+                </div>
+                
+                <div id="instructionTip" class="bg-amber-50 border-l-4 border-amber-400 p-4 text-amber-800 text-sm italic">
+                    Gợi ý: Thầy/Cô hãy yêu cầu học sinh tính thương và dư.
+                </div>
+
+                <button onclick="handleNextStep()" id="nextStepBtn" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-5 rounded-2xl shadow-xl shadow-green-100 text-xl flex justify-center items-center gap-3 transition-all active:scale-95">
+                    <span id="btnLabel">Hiện phép chia</span>
+                </button>
+
+                <button onclick="startFlyingAnimation()" id="animateBtn" class="hidden w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-5 rounded-2xl shadow-xl shadow-blue-100 text-xl flex justify-center items-center gap-3 transition-all active:scale-95">
+                    <span>Chạy hiệu ứng ghép Bit</span>
+                </button>
+
+                <button onclick="resetApp()" class="w-full text-slate-400 hover:text-slate-600 font-medium py-2">Nhập số mới</button>
+            </section>
+
+            <!-- Kết quả cuối cùng -->
+            <section id="finalResultBox" class="hidden mt-auto bg-slate-900 rounded-3xl p-8 text-center shadow-2xl relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-cyan-400 to-indigo-500"></div>
+                <h3 class="text-slate-500 uppercase tracking-widest text-[10px] mb-4 font-bold">KẾT QUẢ DÃY BIT (GHÉP THEO BYTE)</h3>
+                
+                <div id="binaryOutput" class="binary-font flex justify-center flex-wrap gap-2 min-h-[5em] items-end">
+                    <!-- Các Byte containers sẽ được sinh ra ở đây -->
+                </div>
+                
+                <p class="text-slate-500 text-[11px] italic mt-4">Lưu ý: Tách nhóm 8 bit từ phải sang trái.</p>
+            </section>
+
+            <div id="leftPlaceholder" class="flex-1 flex flex-col items-center justify-center text-center opacity-30 py-10">
+                <div class="text-7xl mb-4">🏫</div>
+                <p class="text-slate-600 font-medium italic">Sẵn sàng bài giảng trên lớp</p>
+            </div>
+        </div>
+
+        <!-- CỘT PHẢI: BẢNG PHÉP CHIA -->
+        <div id="rightColumn" class="p-6 md:p-10 bg-slate-50 overflow-y-auto">
+            <h2 class="text-sm font-bold text-slate-400 uppercase tracking-widest mb-6 text-center">Bảng tính toán số dư</h2>
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+                <table class="w-full border-collapse">
+                    <thead class="bg-slate-100 border-b border-slate-200 text-slate-500 text-xs uppercase">
+                        <tr>
+                            <th class="px-6 py-4 text-left">Phép tính</th>
+                            <th class="px-6 py-4 text-center">Thương</th>
+                            <th class="px-6 py-4 text-right">Số dư (Bit)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="stepsBody" class="divide-y divide-slate-100"></tbody>
+                </table>
+                <div id="rightPlaceholder" class="p-20 text-center text-slate-300 italic">Dữ liệu sẽ hiện ở đây...</div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let stepsData = [];
+        let currentStepIdx = 0;
+        let subStepState = 0; 
+        let isAnimating = false;
+
+        function initMode(mode) {
+            const input = document.getElementById('decimalInput');
+            const val = parseInt(input.value);
+            if (isNaN(val) || val < 0) { alert("Vui lòng nhập số dương!"); return; }
+
+            stepsData = [];
+            currentStepIdx = 0;
+            subStepState = 0;
+            isAnimating = false;
+            
+            let tempNum = val;
+            if (tempNum === 0) {
+                stepsData.push({ num: 0, divisor: 2, quotient: 0, remainder: 0 });
+            } else {
+                while (tempNum > 0) {
+                    stepsData.push({ num: tempNum, divisor: 2, quotient: Math.floor(tempNum / 2), remainder: tempNum % 2 });
+                    tempNum = Math.floor(tempNum / 2);
+                }
+            }
+
+            // Reset UI
+            document.getElementById('stepsBody').innerHTML = '';
+            document.getElementById('binaryOutput').innerHTML = '';
+            document.getElementById('finalResultBox').classList.add('hidden');
+            document.getElementById('leftPlaceholder').classList.add('hidden');
+            document.getElementById('rightPlaceholder').classList.add('hidden');
+            document.getElementById('controlArea').classList.remove('hidden');
+            document.getElementById('animateBtn').classList.add('hidden');
+            
+            if (mode === 'step') {
+                document.getElementById('nextStepBtn').classList.remove('hidden');
+                updateBtnUI();
+            } else {
+                renderFullTable();
+            }
+            input.blur();
+        }
+
+        function renderFullTable() {
+            document.getElementById('nextStepBtn').classList.add('hidden');
+            const stepsBody = document.getElementById('stepsBody');
+            stepsData.forEach((step, idx) => {
+                const row = document.createElement('tr');
+                row.id = `row-${idx}`;
+                row.innerHTML = `
+                    <td class="px-6 py-6 text-2xl font-bold text-blue-800">${step.num} : 2</td>
+                    <td class="px-6 py-6 text-center text-slate-700 font-bold text-2xl">${step.quotient}</td>
+                    <td class="px-6 py-6 text-right">
+                        <span id="bit-source-${idx}" class="bg-indigo-600 text-white px-5 py-2 rounded-2xl font-bold binary-font text-3xl shadow-lg inline-block">${step.remainder}</span>
+                    </td>
+                `;
+                stepsBody.appendChild(row);
+            });
+            currentStepIdx = stepsData.length;
+            showAnimateButton();
+        }
+
+        function updateBtnUI() {
+            const btnLabel = document.getElementById('btnLabel');
+            const tip = document.getElementById('instructionTip');
+            if (currentStepIdx < stepsData.length) {
+                if (subStepState === 0) { btnLabel.innerText = "Hiện phép chia"; tip.innerText = "Đặt câu hỏi phép chia tiếp theo."; }
+                else if (subStepState === 1) { btnLabel.innerText = "Hiện Thương"; tip.innerText = "Kiểm tra đáp án thương số."; }
+                else { btnLabel.innerText = "Hiện Số dư (Bit)"; tip.innerText = "Chốt bit nhị phân của bước này."; }
+            } else {
+                document.getElementById('nextStepBtn').classList.add('hidden');
+                showAnimateButton();
+            }
+        }
+
+        function showAnimateButton() {
+            document.getElementById('animateBtn').classList.remove('hidden');
+            document.getElementById('instructionTip').innerText = "Đã xong bảng chia. Hãy bấm nút dưới đây để ghép các Bit lại.";
+        }
+
+        // TÊN HÀM ĐÃ ĐƯỢC ĐỒNG BỘ VỚI HTML: handleNextStep
+        function handleNextStep() {
+            if (currentStepIdx >= stepsData.length) return;
+            
+            const step = stepsData[currentStepIdx];
+            const stepsBody = document.getElementById('stepsBody');
+            
+            if (subStepState === 0) {
+                const newRow = document.createElement('tr');
+                newRow.id = `row-${currentStepIdx}`;
+                newRow.className = 'step-row bg-blue-50 pulse-blue';
+                newRow.innerHTML = `
+                    <td class="px-6 py-6 text-2xl font-bold text-blue-800">${step.num} : 2</td>
+                    <td id="quotient-${currentStepIdx}" class="px-6 py-6 text-center text-slate-300 font-bold text-2xl">?</td>
+                    <td id="remainder-${currentStepIdx}" class="px-6 py-6 text-right text-slate-300 font-bold text-2xl">?</td>
+                `;
+                stepsBody.appendChild(newRow);
+                newRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                subStepState = 1;
+            } else if (subStepState === 1) {
+                document.getElementById(`quotient-${currentStepIdx}`).innerHTML = `<span class="text-slate-700 reveal-node">${step.quotient}</span>`;
+                document.getElementById(`quotient-${currentStepIdx}`).classList.remove('text-slate-300');
+                subStepState = 2;
+            } else {
+                const rCell = document.getElementById(`remainder-${currentStepIdx}`);
+                rCell.innerHTML = `<span id="bit-source-${currentStepIdx}" class="bg-indigo-600 text-white px-5 py-2 rounded-2xl font-bold binary-font text-3xl shadow-lg reveal-node inline-block">${step.remainder}</span>`;
+                rCell.classList.remove('text-slate-300');
+                document.getElementById(`row-${currentStepIdx}`).classList.remove('bg-blue-50', 'pulse-blue');
+                currentStepIdx++; subStepState = 0;
+            }
+            updateBtnUI();
+        }
+
+        async function startFlyingAnimation() {
+            if (isAnimating) return;
+            isAnimating = true;
+            const animateBtn = document.getElementById('animateBtn');
+            animateBtn.disabled = true;
+            animateBtn.classList.add('opacity-50');
+
+            const output = document.getElementById('binaryOutput');
+            output.innerHTML = '';
+            document.getElementById('finalResultBox').classList.remove('hidden');
+            
+            // Xóa highlight cũ
+            stepsData.forEach((_, idx) => {
+                const src = document.getElementById(`bit-source-${idx}`);
+                if (src) src.classList.remove('opacity-50', 'ring-4', 'ring-yellow-400');
+            });
+
+            const totalBits = stepsData.length;
+            const speed = parseInt(document.getElementById('speedSlider').value);
+
+            // Xây dựng các nhóm Byte (từ phải sang trái)
+            const numBytes = Math.ceil(totalBits / 8);
+            const byteContainers = [];
+
+            for (let b = 0; b < numBytes; b++) {
+                const container = document.createElement('div');
+                container.className = 'byte-container';
+                
+                const label = document.createElement('div');
+                label.className = 'byte-label';
+                label.innerText = `Byte ${numBytes - b}`;
+                container.appendChild(label);
+                
+                const bitRow = document.createElement('div');
+                bitRow.className = 'flex gap-1';
+                container.appendChild(bitRow);
+                
+                byteContainers.push(bitRow);
+                output.appendChild(container);
+            }
+
+            for (let i = 0; i < totalBits; i++) {
+                const targetPosFromRight = totalBits - 1 - i; 
+                const byteIdx = Math.floor(targetPosFromRight / 8);
+                const containerIdx = (numBytes - 1) - byteIdx;
+                
+                const span = document.createElement('span');
+                span.className = 'bit-placeholder opacity-0 text-3xl md:text-4xl';
+                span.id = `bit-target-${i}`;
+                span.innerText = '0';
+                
+                const colors = ['text-cyan-400', 'text-emerald-400', 'text-amber-400', 'text-rose-400'];
+                span.classList.add(colors[byteIdx % colors.length]);
+                
+                byteContainers[containerIdx].appendChild(span);
+            }
+
+            // Chờ một chút để DOM cập nhật layout trước khi bay
+            await new Promise(r => setTimeout(r, 100));
+
+            // Hiệu ứng bay
+            for (let i = totalBits - 1; i >= 0; i--) {
+                const targetIdx = (totalBits - 1) - i;
+                await flyBit(i, targetIdx, speed);
+                await new Promise(r => setTimeout(r, speed * 0.2));
+            }
+
+            isAnimating = false;
+            animateBtn.disabled = false;
+            animateBtn.classList.remove('opacity-50');
+            animateBtn.querySelector('span').innerText = "Xem lại hiệu ứng bay";
+        }
+
+        function flyBit(stepIdx, targetIdx, duration) {
+            return new Promise((resolve) => {
+                const sourceEl = document.getElementById(`bit-source-${stepIdx}`);
+                const targetEl = document.getElementById(`bit-target-${targetIdx}`);
+                
+                if (!sourceEl || !targetEl) { resolve(); return; }
+                
+                const sourceRect = sourceEl.getBoundingClientRect();
+                const targetRect = targetEl.getBoundingClientRect();
+
+                const flyer = document.createElement('div');
+                flyer.className = 'flying-bit bg-indigo-600 text-white px-5 py-2 rounded-2xl font-bold binary-font text-3xl shadow-2xl';
+                flyer.innerText = stepsData[stepIdx].remainder;
+                flyer.style.left = `${sourceRect.left}px`;
+                flyer.style.top = `${sourceRect.top}px`;
+                flyer.style.transitionDuration = `${duration}ms`;
+                document.body.appendChild(flyer);
+
+                sourceEl.classList.add('ring-4', 'ring-yellow-400');
+
+                // Force reflow
+                flyer.offsetHeight;
+
+                requestAnimationFrame(() => {
+                    flyer.style.left = `${targetRect.left}px`;
+                    flyer.style.top = `${targetRect.top}px`;
+                    flyer.style.transform = 'scale(1.2)';
+                });
+
+                setTimeout(() => {
+                    targetEl.innerText = stepsData[stepIdx].remainder;
+                    targetEl.classList.remove('opacity-0');
+                    if (document.body.contains(flyer)) document.body.removeChild(flyer);
+                    sourceEl.classList.remove('ring-4', 'ring-yellow-400');
+                    sourceEl.classList.add('opacity-50'); 
+                    resolve();
+                }, duration + 50); // Thêm 50ms để chắc chắn transition hoàn tất
+            });
+        }
+
+        function resetApp() {
+            document.getElementById('decimalInput').value = '';
+            document.getElementById('controlArea').classList.add('hidden');
+            document.getElementById('finalResultBox').classList.add('hidden');
+            document.getElementById('leftPlaceholder').classList.remove('hidden');
+            document.getElementById('rightPlaceholder').classList.remove('hidden');
+            document.getElementById('stepsBody').innerHTML = '';
+            document.getElementById('binaryOutput').innerHTML = '';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        document.getElementById('decimalInput').addEventListener('keypress', (e) => { if (e.key === 'Enter') initMode('step'); });
+    </script>
+</body>
+</html>

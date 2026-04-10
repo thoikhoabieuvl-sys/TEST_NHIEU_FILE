@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Học liệu số: Bài 3 - Thông tin trong máy tính</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        
+        .menu-card {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+        }
+        .menu-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+        }
+        .icon-box {
+            transition: transform 0.3s ease;
+        }
+        .menu-card:hover .icon-box {
+            transform: scale(1.1) rotate(5deg);
+        }
+        .gradient-bg {
+            background: radial-gradient(circle at top left, #f8fafc, #e2e8f0);
+        }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen pb-20">
+
+    <!-- Back Button (Trang chủ portal) -->
+    <a href="#" class="fixed top-6 left-6 z-50 bg-white/80 backdrop-blur-md p-3 rounded-2xl shadow-sm border border-slate-200 text-slate-600 hover:text-indigo-600 transition-all flex items-center gap-2 group">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 group-hover:-translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+        </svg>
+        <span class="text-sm font-bold">Quay lại</span>
+    </a>
+
+    <!-- Header Section -->
+    <header class="bg-white shadow-md border-b border-slate-200 py-12 mb-12 relative">
+        <div class="max-w-6xl mx-auto px-6 text-center">
+            <div class="inline-block bg-indigo-600 text-white px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest mb-4">
+                Chương trình Tin học lớp 6
+            </div>
+            <h1 class="text-4xl md:text-6xl font-black text-slate-900 mb-4 tracking-tight uppercase">
+                BÀI 3: THÔNG TIN TRONG MÁY TÍNH
+            </h1>
+            <p class="text-lg text-slate-500 max-w-2xl mx-auto italic font-medium leading-relaxed">
+                Chào mừng Thầy/Cô đến với bộ học liệu điện tử tương tác. Hãy chọn một module dưới đây để bắt đầu bài giảng sinh động!
+            </p>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-6">
+        <!-- Grid of Modules -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            
+            <!-- Module 1: Chuyển đổi Số -->
+            <a href="Thapphan sang nhi phan.html" class="menu-card bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm flex flex-col items-center text-center">
+                <div class="icon-box w-20 h-20 bg-blue-100 rounded-3xl flex items-center justify-center text-4xl mb-6 shadow-inner">
+                    🔢
+                </div>
+                <h3 class="text-xl font-black text-slate-800 mb-3">Mã hóa con số</h3>
+                <p class="text-sm text-slate-400 mb-6">Mô phỏng phép chia cho 2 để tìm dãy bit tương ứng của một số thập phân bất kỳ.</p>
+                <span class="text-xs font-bold text-blue-600 uppercase tracking-widest mt-auto">Truy cập ngay →</span>
+            </a>
+
+            <!-- Module 2: Chuyển đổi Văn bản -->
+            <a href="Van ban to nhi phan.html" class="menu-card bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm flex flex-col items-center text-center">
+                <div class="icon-box w-20 h-20 bg-indigo-100 rounded-3xl flex items-center justify-center text-4xl mb-6 shadow-inner">
+                    🔤
+                </div>
+                <h3 class="text-xl font-black text-slate-800 mb-3">Mã hóa văn bản</h3>
+                <p class="text-sm text-slate-400 mb-6">Tra cứu bảng mã ASCII và xem hiệu ứng từng chữ cái bay vào dãy bit kết quả.</p>
+                <span class="text-xs font-bold text-indigo-600 uppercase tracking-widest mt-auto">Truy cập ngay →</span>
+            </a>
+
+            <!-- Module 3: Chuyển đổi Hình ảnh -->
+            <a href="Anh To nhi phan.html" class="menu-card bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm flex flex-col items-center text-center">
+                <div class="icon-box w-20 h-20 bg-red-100 rounded-3xl flex items-center justify-center text-4xl mb-6 shadow-inner">
+                    🖼️
+                </div>
+                <h3 class="text-xl font-black text-slate-800 mb-3">Mã hóa hình ảnh</h3>
+                <p class="text-sm text-slate-400 mb-6">Tự tay vẽ hình trên lưới 8x8 Pixel và chứng kiến tia laser quét ảnh thành bit.</p>
+                <span class="text-xs font-bold text-red-600 uppercase tracking-widest mt-auto">Truy cập ngay →</span>
+            </a>
+
+            <!-- Module 4: Chuyển đổi Âm thanh -->
+            <a href="Am thanh To Nhi phan.html" class="menu-card bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm flex flex-col items-center text-center">
+                <div class="icon-box w-20 h-20 bg-cyan-100 rounded-3xl flex items-center justify-center text-4xl mb-6 shadow-inner">
+                    🔊
+                </div>
+                <h3 class="text-xl font-black text-slate-800 mb-3">Mã hóa âm thanh</h3>
+                <p class="text-sm text-slate-400 mb-6">Quan sát sóng âm nốt La 440Hz rung động và cách tính toán ra mã nhị phân.</p>
+                <span class="text-xs font-bold text-cyan-600 uppercase tracking-widest mt-auto">Truy cập ngay →</span>
+            </a>
+
+            <!-- Module 5: Đơn vị đo thông tin -->
+            <a href="Don vi do thong tin.html" class="menu-card bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm flex flex-col items-center text-center">
+                <div class="icon-box w-20 h-20 bg-amber-100 rounded-3xl flex items-center justify-center text-4xl mb-6 shadow-inner">
+                    💾
+                </div>
+                <h3 class="text-xl font-black text-slate-800 mb-3">Đơn vị đo & Lưu trữ</h3>
+                <p class="text-sm text-slate-400 mb-6">Máy tính quy đổi thông minh chuẩn 1024 và bài toán thực tế về sức chứa ổ đĩa.</p>
+                <span class="text-xs font-bold text-amber-600 uppercase tracking-widest mt-auto">Truy cập ngay →</span>
+            </a>
+
+            <!-- Tóm tắt bài học (Nút phụ) -->
+            <div class="menu-card bg-slate-900 p-8 rounded-[2.5rem] flex flex-col justify-center items-center text-center text-white relative overflow-hidden group">
+                <div class="absolute inset-0 bg-indigo-600 opacity-0 group-hover:opacity-10 transition-opacity"></div>
+                <div class="text-2xl mb-4">📖</div>
+                <h3 class="text-lg font-bold mb-2">Thông tin liên hệ</h3>
+                <p class="text-xs text-slate-400 leading-relaxed">
+                    Sản phẩm hỗ trợ giảng dạy bộ môn Tin học 6 - Kết nối tri thức.
+                </p>
+                <div class="mt-6 pt-6 border-t border-white/10 w-full text-[10px] uppercase font-black tracking-widest text-indigo-400">
+                    Sáng tạo & Hiệu quả
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="mt-20 text-center text-slate-400 text-xs font-medium">
+        <p>© 2024 Học liệu điện tử thông minh. Chúc Thầy/Cô có những giờ giảng thú vị!</p>
+    </footer>
+
+</body>
+</html>

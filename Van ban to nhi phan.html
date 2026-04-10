@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chuyển đổi Văn bản sang Nhị phân - Tin học 6</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Fira+Code:wght@500&display=swap');
+        body { font-family: 'Inter', sans-serif; overflow-x: hidden; }
+        .binary-font { font-family: 'Fira Code', monospace; }
+        
+        /* Điểm nhấn cực mạnh cho dòng đang chọn */
+        .highlight-row { 
+            background-color: #4f46e5 !important; 
+            color: white !important;
+            transform: scale(1.03);
+            box-shadow: 0 20px 25px -5px rgba(79, 70, 229, 0.4);
+            z-index: 30;
+            position: relative;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .highlight-row td { color: white !important; }
+        .highlight-row .bit-display { 
+            font-size: 1.5rem; 
+            font-weight: 900;
+            letter-spacing: 0.15em;
+            text-shadow: 0 0 15px rgba(255,255,255,0.9);
+            animation: pulse-bit 1s infinite;
+        }
+
+        @keyframes pulse-bit {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.8; }
+        }
+
+        /* Chữ cái đang xử lý */
+        .char-pop {
+            animation: char-bounce 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes char-bounce {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .flying-byte {
+            position: fixed;
+            z-index: 100;
+            pointer-events: none;
+            transition: all 1s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .byte-box {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 12px 24px;
+            border-radius: 20px;
+            background: rgba(30, 41, 59, 0.7);
+            margin: 8px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            min-width: 160px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+        }
+        
+        .bounce-in { animation: bounce-in 0.5s ease-out forwards; }
+        @keyframes bounce-in {
+            0% { transform: translateY(20px); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-800">
+
+    <!-- Header -->
+    <nav class="bg-white shadow-sm border-b border-slate-200 py-4 px-6 sticky top-0 z-50">
+        <div class="max-w-[1400px] mx-auto flex justify-between items-center">
+            <div class="flex items-center">
+                <div class="bg-indigo-600 p-2.5 rounded-xl mr-4 shadow-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
+                    </svg>
+                </div>
+                <h1 class="text-xl font-bold text-slate-800 uppercase tracking-tight">Học liệu: Mã hóa Văn bản sang Dãy Bit</h1>
+            </div>
+            <div class="bg-indigo-50 px-4 py-1.5 rounded-full text-xs font-bold text-indigo-600 border border-indigo-100 uppercase">
+                Quy tắc ASCII
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Grid -->
+    <main class="max-w-[1400px] mx-auto p-6 space-y-8">
+        
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- CỘT ĐIỀU KHIỂN (4/12) -->
+            <div class="lg:col-span-4 space-y-6">
+                <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-8">
+                    <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">Nhập nội dung giảng dạy</label>
+                    <input 
+                        type="text" 
+                        id="textInput" 
+                        maxlength="15"
+                        placeholder="VÍ DỤ: CAFE" 
+                        class="w-full px-6 py-5 rounded-2xl border-2 border-slate-100 bg-slate-50 focus:border-indigo-500 focus:bg-white text-3xl font-black outline-none transition-all uppercase tracking-widest mb-6"
+                    >
+                    <div class="grid grid-cols-2 gap-4">
+                        <button onclick="startApp('step')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-2xl shadow-lg transition-all active:scale-95">Dạy từng chữ</button>
+                        <button onclick="startApp('full')" class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-4 rounded-2xl shadow-lg transition-all active:scale-95">Chạy toàn bộ</button>
+                    </div>
+                </div>
+
+                <div id="controlPanel" class="hidden bg-white rounded-3xl shadow-sm border border-slate-200 p-8 space-y-6 animate-fade-in">
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center">
+                            <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Tốc độ chuyển động</label>
+                            <span id="speedValue" class="text-xs font-bold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-lg">1.0s</span>
+                        </div>
+                        <input type="range" id="speedSlider" min="400" max="4000" step="100" value="1000" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600" oninput="document.getElementById('speedValue').innerText = (this.value/1000).toFixed(1) + 's'">
+                    </div>
+
+                    <button onclick="handleStepLogic()" id="actionBtn" class="w-full bg-green-600 hover:bg-green-700 text-white font-black py-6 rounded-2xl shadow-xl shadow-green-100 text-xl transition-all active:scale-95">
+                        Bắt đầu tra mã
+                    </button>
+                    
+                    <button onclick="resetApp()" class="w-full text-slate-400 hover:text-slate-600 font-bold text-sm uppercase tracking-widest">Làm mới dữ liệu</button>
+                </div>
+            </div>
+
+            <!-- CỘT XỬ LÝ & BẢNG MÃ (8/12) -->
+            <div class="lg:col-span-8 grid grid-cols-1 md:grid-cols-12 gap-6">
+                <!-- Chữ đang xử lý (5/12) -->
+                <div class="md:col-span-5">
+                    <div id="processingArea" class="hidden bg-white rounded-[3rem] border-4 border-indigo-100 shadow-sm p-10 flex flex-col items-center justify-center space-y-6 h-full min-h-[350px]">
+                        <span class="text-xs font-bold text-indigo-300 uppercase tracking-[0.3em]">Kí tự đang xét:</span>
+                        <div class="relative flex items-center justify-center">
+                            <div class="absolute w-40 h-40 bg-indigo-50 rounded-full animate-pulse opacity-60"></div>
+                            <span id="currentCharDisplay" class="relative text-[10rem] font-black text-indigo-600 leading-none z-10">A</span>
+                        </div>
+                    </div>
+                    <!-- Placeholder khi chưa bắt đầu -->
+                    <div id="processPlaceholder" class="bg-slate-100 rounded-[3rem] border-4 border-dashed border-slate-200 flex items-center justify-center h-full min-h-[350px] opacity-50">
+                        <span class="text-slate-400 font-bold uppercase tracking-widest">Đang chờ lệnh...</span>
+                    </div>
+                </div>
+
+                <!-- Bảng mã (7/12) -->
+                <div class="md:col-span-7 bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden h-[450px] overflow-y-auto custom-scrollbar">
+                    <table class="w-full text-sm">
+                        <thead class="bg-slate-50 text-slate-400 text-[10px] uppercase border-b sticky top-0 z-40">
+                            <tr>
+                                <th class="px-6 py-5 text-left">Kí tự</th>
+                                <th class="px-6 py-5 text-right">Mã Nhị phân (8-bit)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="asciiTableBody" class="divide-y divide-slate-100 binary-font"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- DÃY KẾT QUẢ - FULL WIDTH -->
+        <section id="resultsSection" class="hidden bg-slate-900 rounded-[3.5rem] p-12 shadow-2xl relative border-4 border-slate-800">
+            <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500"></div>
+            <h3 class="text-slate-500 uppercase tracking-[0.4em] text-[10px] mb-10 font-bold text-center">Dãy Bit kết quả (Văn bản mã hóa)</h3>
+            <div id="bitsContainer" class="flex flex-wrap justify-center gap-6 min-h-[140px] items-start"></div>
+        </section>
+
+    </main>
+
+    <script>
+        const CHAR_MAP = {
+            'A': '01000001', 'B': '01000010', 'C': '01000011', 'D': '01000100',
+            'E': '01000101', 'F': '01000110', 'G': '01000111', 'H': '01001000',
+            'I': '01001001', 'J': '01001010', 'K': '01001011', 'L': '01001100',
+            'M': '01001101', 'N': '01001110', 'O': '01001111', 'P': '01010000',
+            'Q': '01010001', 'R': '01010010', 'S': '01010011', 'T': '01010100',
+            'U': '01010101', 'V': '01010110', 'W': '01010111', 'X': '01011000',
+            'Y': '01011001', 'Z': '01011010', ' ': '00100000'
+        };
+
+        let appState = {
+            text: "",
+            currentIndex: 0,
+            subStep: 0, // 0: NextChar, 1: Tra mã (Highlight)
+            isAnimating: false
+        };
+
+        // Khởi tạo bảng ASCII
+        function initTable() {
+            const tbody = document.getElementById('asciiTableBody');
+            Object.keys(CHAR_MAP).forEach(char => {
+                if (char === ' ') return;
+                const row = document.createElement('tr');
+                row.id = `row-${char}`;
+                row.className = 'transition-all duration-300 group hover:bg-slate-50';
+                row.innerHTML = `
+                    <td class="px-6 py-5 font-black text-slate-700 text-3xl">${char}</td>
+                    <td class="px-6 py-5 text-right text-indigo-500 font-bold text-2xl bit-display">${CHAR_MAP[char]}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+        initTable();
+
+        function startApp(mode) {
+            const input = document.getElementById('textInput');
+            const rawText = input.value.toUpperCase();
+            if (!rawText) return;
+
+            appState.text = rawText;
+            appState.currentIndex = 0;
+            appState.subStep = 0;
+            appState.isAnimating = false;
+
+            document.getElementById('bitsContainer').innerHTML = '';
+            document.getElementById('resultsSection').classList.remove('hidden');
+            document.getElementById('controlPanel').classList.remove('hidden');
+            document.getElementById('processingArea').classList.remove('hidden');
+            document.getElementById('processPlaceholder').classList.add('hidden');
+            
+            const actionBtn = document.getElementById('actionBtn');
+            actionBtn.classList.remove('hidden');
+            actionBtn.disabled = false;
+            actionBtn.innerText = "Bắt đầu tra mã";
+
+            if (mode === 'full') {
+                actionBtn.classList.add('hidden');
+                runFullMode();
+            } else {
+                updateStepUI();
+            }
+            input.blur();
+        }
+
+        function updateStepUI() {
+            const char = appState.text[appState.currentIndex];
+            const displayChar = char === ' ' ? 'Khoảng trắng' : char;
+            
+            // Cập nhật vòng tròn chữ
+            const charDisplay = document.getElementById('currentCharDisplay');
+            charDisplay.innerText = char === ' ' ? '␣' : char;
+            charDisplay.classList.remove('char-pop');
+            void charDisplay.offsetWidth; // Reset animation
+            charDisplay.classList.add('char-pop');
+
+            // Cập nhật nút
+            const btn = document.getElementById('actionBtn');
+            btn.innerText = appState.subStep === 0 ? `Tra mã chữ '${displayChar}'` : `Mã hóa '${displayChar}' xuống kết quả`;
+
+            // Cập nhật Highlight bảng
+            document.querySelectorAll('.highlight-row').forEach(el => el.classList.remove('highlight-row'));
+            if (appState.subStep === 1) {
+                const row = document.getElementById(`row-${char}`);
+                if (row) {
+                    row.classList.add('highlight-row');
+                    row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }
+        }
+
+        async function handleStepLogic() {
+            if (appState.isAnimating) return;
+
+            if (appState.subStep === 0) {
+                appState.subStep = 1;
+                updateStepUI();
+            } else {
+                const char = appState.text[appState.currentIndex];
+                await animateBitFlying(char, appState.currentIndex);
+                
+                appState.currentIndex++;
+                appState.subStep = 0;
+                
+                if (appState.currentIndex >= appState.text.length) {
+                    finishApp();
+                } else {
+                    updateStepUI();
+                }
+            }
+        }
+
+        async function runFullMode() {
+            for (let i = 0; i < appState.text.length; i++) {
+                appState.currentIndex = i;
+                appState.subStep = 1;
+                updateStepUI();
+                await new Promise(r => setTimeout(r, 800));
+                await animateBitFlying(appState.text[i], i);
+                await new Promise(r => setTimeout(r, 400));
+            }
+            finishApp();
+        }
+
+        function animateBitFlying(char, index) {
+            return new Promise((resolve) => {
+                appState.isAnimating = true;
+                const speed = parseInt(document.getElementById('speedSlider').value);
+                const bitCode = CHAR_MAP[char] || '00000000';
+                
+                const container = document.getElementById('bitsContainer');
+                const byteBox = document.createElement('div');
+                byteBox.className = 'byte-box opacity-0';
+                byteBox.innerHTML = `
+                    <div class="text-[10px] text-slate-400 font-bold uppercase mb-2">Kí tự: ${char === ' ' ? 'Space' : char}</div>
+                    <div class="binary-font text-indigo-400 text-3xl font-black">${bitCode}</div>
+                `;
+                container.appendChild(byteBox);
+
+                // Xác định nguồn bay (ưu tiên dòng highlight trong bảng)
+                const activeRow = document.querySelector('.highlight-row');
+                const source = activeRow ? activeRow.querySelector('.bit-display') : document.getElementById('currentCharDisplay');
+                const sRect = source.getBoundingClientRect();
+                const tRect = byteBox.getBoundingClientRect();
+
+                const flyer = document.createElement('div');
+                flyer.className = 'flying-byte binary-font bg-indigo-600 text-white px-6 py-3 rounded-2xl font-black text-2xl shadow-2xl';
+                flyer.innerText = bitCode;
+                flyer.style.left = `${sRect.left}px`;
+                flyer.style.top = `${sRect.top}px`;
+                flyer.style.transitionDuration = `${speed}ms`;
+                document.body.appendChild(flyer);
+
+                requestAnimationFrame(() => {
+                    flyer.style.left = `${tRect.left}px`;
+                    flyer.style.top = `${tRect.top}px`;
+                    flyer.style.transform = 'scale(1.1)';
+                });
+
+                setTimeout(() => {
+                    byteBox.classList.remove('opacity-0');
+                    byteBox.classList.add('bounce-in');
+                    if (document.body.contains(flyer)) document.body.removeChild(flyer);
+                    appState.isAnimating = false;
+                    resolve();
+                }, speed);
+            });
+        }
+
+        function finishApp() {
+            const btn = document.getElementById('actionBtn');
+            btn.disabled = true;
+            btn.classList.replace('bg-green-600', 'bg-slate-700');
+            btn.innerText = "ĐÃ HOÀN THÀNH MÃ HÓA";
+            document.getElementById('processingArea').classList.add('hidden');
+            document.getElementById('processPlaceholder').classList.remove('hidden');
+            document.querySelectorAll('.highlight-row').forEach(el => el.classList.remove('highlight-row'));
+        }
+
+        function resetApp() {
+            document.getElementById('textInput').value = '';
+            document.getElementById('controlPanel').classList.add('hidden');
+            document.getElementById('resultsSection').classList.add('hidden');
+            document.getElementById('processingArea').classList.add('hidden');
+            document.getElementById('processPlaceholder').classList.remove('hidden');
+            document.getElementById('bitsContainer').innerHTML = '';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        document.getElementById('textInput').addEventListener('keypress', (e) => { if (e.key === 'Enter') startApp('step'); });
+    </script>
+</body>
+</html>
